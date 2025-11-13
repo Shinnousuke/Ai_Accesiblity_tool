@@ -21,19 +21,28 @@ let voices = [];
 let utterance = null;
 let liveTimer = null;
 
-// Populate voice list
+// ----- Populate Voices -----
 function populateVoices() {
-  voices = speechSynthesis.getVoices().sort((a,b) => a.name.localeCompare(b.name));
-  voicesSelect.innerHTML = '';
-  voices.forEach((v,i) => {
-    const opt = document.createElement('option');
+  const voices = speechSynthesis.getVoices().sort((a, b) => a.name.localeCompare(b.name));
+  voicesSelect.innerHTML = "";
+  voices.forEach((v, i) => {
+    const opt = document.createElement("option");
     opt.value = i;
-    opt.textContent = `${v.name}${v.lang ? ' — ' + v.lang : ''}${v.default ? ' (default)' : ''}`;
+    opt.textContent = `${v.name} — ${v.lang}${v.default ? " (default)" : ""}`;
     voicesSelect.appendChild(opt);
   });
+
+  // Automatically select the default voice
+  const defaultIndex = voices.findIndex(v => v.default) || 0;
+  voicesSelect.selectedIndex = defaultIndex;
 }
-speechSynthesis.onvoiceschanged = populateVoices;
-populateVoices();
+
+// Fix for Chrome — voices load asynchronously
+if (speechSynthesis.onvoiceschanged !== undefined) {
+  speechSynthesis.onvoiceschanged = populateVoices;
+} else {
+  populateVoices();
+}
 
 // Create utterance
 function createUtterance(text) {
@@ -176,3 +185,4 @@ function scrollToPreviousFeature(){
   const currentScroll=window.scrollY;
   for(let i=sections.length-1;i>=0;i--){ if(sections[i].offsetTop<currentScroll-10){ sections[i].scrollIntoView({behavior:"smooth"}); break; } }
 }
+
